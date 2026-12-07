@@ -3,6 +3,19 @@
   "use strict";
 
   var storageKey = "AquaVanguard-community-v1";
+  var publicIdCounterKey = "AquaVanguard-public-id-counter-v1";
+
+  function createPublicId() {
+    var counter = 124;
+    try {
+      counter = Math.max(124, Number(window.localStorage.getItem(publicIdCounterKey)) || 124);
+      counter += 1;
+      window.localStorage.setItem(publicIdCounterKey, String(counter));
+    } catch (error) {
+      counter += Math.floor(Math.random() * 1000);
+    }
+    return "AV-" + String(counter).padStart(5, "0");
+  }
 
   function readState() {
     try {
@@ -69,6 +82,15 @@
       report.followUpLevel = saved.level;
       report.followUpDate = saved.date;
       report.followUpReasons = saved.reasons;
+      report.status = "follow-up-recorded";
+      report.updatedAt = new Date().toISOString();
+      report.timelineEvents = Array.isArray(report.timelineEvents) ? report.timelineEvents : [];
+      report.timelineEvents.push({
+        type: "follow-up-recorded",
+        label: "Follow-up recorded",
+        occurredAt: report.updatedAt,
+        description: "A precautionary follow-up level was recorded on this device."
+      });
     } else {
       var existing = state.followUps.find(function (item) {
         return item.sourceId === saved.sourceId;
@@ -89,11 +111,26 @@
     if (state.reports.length >= 40) {
       throw new Error("This browser has reached the 40-report demo limit. Back up or clear the local demo data before adding another report.");
     }
+    var now = new Date().toISOString();
+    var publicId = createPublicId();
     var saved = Object.assign({}, report, {
       id: createId("report"),
-      createdAt: new Date().toISOString(),
+      publicId: publicId,
+      title: report.name || "Untitled water-source report",
+      createdAt: now,
+      updatedAt: now,
+      visibility: report.visibility || "public",
+      status: "submitted",
+      lga: report.lga || "",
+      verificationLevel: "unverified-observation",
       timelineStage: 1,
-      verificationStatus: "not-retested"
+      verificationStatus: "not-retested",
+      timelineEvents: [{
+        type: "submitted",
+        label: "Report submitted",
+        occurredAt: now,
+        description: "Community observation saved on this device."
+      }]
     });
     state.reports.unshift(saved);
     writeState(state);
@@ -144,6 +181,16 @@
     });
     state.verifications.unshift(saved);
     report.verificationStatus = "awaiting-independent-review";
+    report.verificationLevel = "follow-up-recorded";
+    report.status = "verification-pending";
+    report.updatedAt = saved.createdAt;
+    report.timelineEvents = Array.isArray(report.timelineEvents) ? report.timelineEvents : [];
+    report.timelineEvents.push({
+      type: "verification-pending",
+      label: "Verification pending",
+      occurredAt: saved.createdAt,
+      description: "A self-reported retest was recorded. Independent verification is not complete."
+    });
     report.timelineStage = 4;
     writeState(state);
     return saved;
@@ -161,6 +208,15 @@
     if (!report) throw new Error("That saved community report could not be found.");
 
     report.timelineStage = Math.max(report.timelineStage || 1, stage);
+    report.status = stage === 2 ? "action-reported" : "action-reported";
+    report.updatedAt = new Date().toISOString();
+    report.timelineEvents = Array.isArray(report.timelineEvents) ? report.timelineEvents : [];
+    report.timelineEvents.push({
+      type: stage === 2 ? "shared" : "action-reported",
+      label: stage === 2 ? "Shared locally" : "Action reported locally",
+      occurredAt: report.updatedAt,
+      description: "This timeline entry describes a local demonstration action, not a confirmed organisation response."
+    });
     writeState(state);
     return report;
   }

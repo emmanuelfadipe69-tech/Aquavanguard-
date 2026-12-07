@@ -37,6 +37,7 @@
         </button>
         <nav class="nav" id="site-navigation" aria-label="Main">
             <a href="map.html">Map</a>
+            <a href="community-reports.html">Community Reports</a>
             <a href="diagnose.html">Diagnose</a>
             <a href="blueprints.html">Act</a>
             <a class="nav-offline" href="offline-guides.html">Offline guides</a>
@@ -78,7 +79,7 @@
                 <div><strong id="verify-points">0</strong><span>Verified improvement points</span></div>
             </section>
             <div class="verify-dossier-action" style="margin: 1rem 0; text-align: center;">
-                <button id="export-dossier-btn" class="btn btn-ghost" type="button">Export Community Water Dossier (For Regulators &amp; Water Boards)</button>
+                <button id="export-dossier-btn" class="btn btn-ghost" type="button">Export Local Community Water Summary</button>
             </div>
             <p class="verify-review-note">Verified points remain at 0. They unlock only after review by an independent reviewer or a traceable test provider (planned).</p>
             <section class="verify-trust-explainer" aria-labelledby="verify-trust-title">
@@ -185,6 +186,8 @@
 
     <script src="i18n.js"></script>
     <script src="app.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-client.js"></script>
     <script src="water-data.js"></script>
     <script src="verify.js"></script>
 </body>

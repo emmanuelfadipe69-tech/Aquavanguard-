@@ -39,6 +39,7 @@
         </button>
         <nav class="nav" id="site-navigation" aria-label="Main">
             <a href="map.html" aria-current="page">Map</a>
+            <a href="community-reports.html">Community Reports</a>
             <a href="diagnose.html">Diagnose</a>
             <a href="blueprints.html">Act</a>
             <a class="nav-offline" href="offline-guides.html">Offline guides</a>
@@ -116,12 +117,12 @@
                             <h3>Status timeline</h3>
                             <ol id="detail-status-timeline" class="status-timeline">
                                 <li data-stage="1">Reported</li>
-                                <li data-stage="2">Shared with a local officer</li>
+                                <li data-stage="2">Saved as shared locally</li>
                                 <li data-stage="3">Action taken</li>
                                 <li data-stage="4">Retested</li>
                             </ol>
                             <div id="detail-stage-actions" class="detail-stage-actions" hidden>
-                                <button id="mark-shared-button" class="btn btn-ghost detail-action" type="button">Mark as shared with an officer</button>
+                                <button id="mark-shared-button" class="btn btn-ghost detail-action" type="button">Mark as shared locally</button>
                                 <a id="mark-action-link" class="btn btn-ghost detail-action" href="blueprints.html?concern=unknown">Mark action taken · View Act guides</a>
                             </div>
                         </section>
@@ -159,6 +160,7 @@
                         <a id="diagnose-source-link" class="btn btn-ghost detail-action" href="diagnose.html">Go to
                             water check</a>
                         <a id="verify-source-link" class="btn btn-ghost detail-action" href="community.html" hidden>Record a retest</a>
+                        <a id="community-report-link" class="btn btn-ghost detail-action" href="community-reports.html" hidden>Open community report</a>
                         <div class="detail-handoff-actions" aria-label="Report handoff tools">
                             <button id="share-whatsapp-button" class="btn btn-ghost detail-action" type="button" disabled>Share on WhatsApp</button>
                             <button id="print-report-button" class="btn btn-ghost detail-action" type="button" disabled>Print one-page report</button>
@@ -251,6 +253,9 @@
 
     <script src="i18n.js"></script>
     <script src="app.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="supabase-store.js"></script>
     <script src="data.js"></script>
     <script src="water-data.js"></script>
     <script src="risk.js"></script>

@@ -17,6 +17,8 @@
   var photoInput = document.getElementById("report-photo");
   var locationMarker = null;
   var map = null;
+  var sourceSelect = document.getElementById("report-source-id");
+  var sourceStatus = document.getElementById("report-source-status");
 
   var stateViews = {
     lagos: { center: [6.5244, 3.3792], bounds: [[6.15, 2.65], [6.95, 4.45]] },
@@ -81,6 +83,31 @@
   }
 
   function refreshCount() {
+    if (window.AquaVanguardSupabase &&
+        window.AquaVanguardSupabase.isConfigured() &&
+        window.AquaVanguardSharedStore) {
+      reportCount.textContent = "Loading shared reports...";
+      reportList.replaceChildren();
+      window.AquaVanguardSharedStore.listOwnReports().then(function (reports) {
+        reportCount.textContent = reports.length + " report" + (reports.length === 1 ? "" : "s") + " submitted to the shared database.";
+        reports.forEach(function (report) {
+          var item = document.createElement("li");
+          var name = document.createElement("strong");
+          var trust = document.createElement("span");
+          name.textContent = (report.publicId || report.id) + " · " + (report.title || "Water-source report");
+          trust.className = "report-trust-label";
+          trust.textContent = report.status + " · " + (report.visibility === "public" ? "Public" : "Private or pending moderation");
+          item.append(name, trust);
+          reportList.appendChild(item);
+        });
+      }).catch(function (error) {
+        reportCount.textContent = "Sign in to view your shared reports.";
+        if (error.message && error.message !== "Sign in to view your reports.") {
+          reportCount.textContent = error.message;
+        }
+      });
+      return;
+    }
     try {
       var reports = window.AquaVanguardStore.listReports();
       var verifications = window.AquaVanguardStore.listVerifications();
@@ -107,45 +134,14 @@
 
   function readOptionalPhoto() {
     var file = photoInput.files && photoInput.files[0];
-    if (!file) return Promise.resolve("");
+    if (!file) return Promise.resolve(null);
     if (!file.type || file.type.indexOf("image/") !== 0) {
       return Promise.reject(new Error("Choose an image file for the optional photo."));
     }
-    if (file.size > 8 * 1024 * 1024) {
-      return Promise.reject(new Error("The photo must be smaller than 8 MB."));
+    if (file.size > 10 * 1024 * 1024) {
+      return Promise.reject(new Error("The photo must be 10 MB or smaller."));
     }
-
-    return new Promise(function (resolve, reject) {
-      var image = new Image();
-      var objectUrl = URL.createObjectURL(file);
-      image.onload = function () {
-        URL.revokeObjectURL(objectUrl);
-        var scale = Math.min(1, 640 / Math.max(image.naturalWidth, image.naturalHeight));
-        var canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-        var context = canvas.getContext("2d");
-        if (!context) {
-          reject(new Error("This browser could not prepare the photo. Remove it or try another image."));
-          return;
-        }
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        var dataUrl = canvas.toDataURL("image/jpeg", 0.62);
-        if (dataUrl.length > 90000) {
-          dataUrl = canvas.toDataURL("image/jpeg", 0.42);
-        }
-        if (dataUrl.length > 90000) {
-          reject(new Error("This photo could not be compressed enough for local storage. Choose a smaller image."));
-          return;
-        }
-        resolve(dataUrl);
-      };
-      image.onerror = function () {
-        URL.revokeObjectURL(objectUrl);
-        reject(new Error("The selected photo could not be opened."));
-      };
-      image.src = objectUrl;
-    });
+    return Promise.resolve(file);
   }
 
   if (window.L) {
@@ -227,22 +223,6 @@
       }).addTo(map);
     }
 
-    function getEstimatedMetrics(name) {
-      var lower = String(name || "").toLowerCase();
-      var hash = 0;
-      for (var i = 0; i < lower.length; i++) {
-        hash = ((hash << 5) - hash) + lower.charCodeAt(i);
-        hash |= 0;
-      }
-      var abs = Math.abs(hash);
-      var modes = [
-        { status: "Moderate", ph: "6.8", turbidity: "4.2 NTU", risk: "Medium (Urban runoff / drainage)" },
-        { status: "Unsafe", ph: "6.1", turbidity: "11.5 NTU", risk: "High (Possible sewage / industrial)" },
-        { status: "Safe (Screened)", ph: "7.2", turbidity: "1.4 NTU", risk: "Low (No visible warning signs)" }
-      ];
-      return modes[abs % modes.length];
-    }
-
     function performSearch() {
       var query = searchInput ? searchInput.value.trim() : "";
       if (!query) return;
@@ -260,7 +240,6 @@
             var lat = parseFloat(result.lat);
             var lng = parseFloat(result.lon);
             var shortName = result.display_name.split(",")[0];
-            var metrics = getEstimatedMetrics(shortName);
 
             document.getElementById("report-map").scrollIntoView({ behavior: "smooth", block: "center" });
             setLocation(lat, lng, false);
@@ -272,15 +251,11 @@
                 "<div style='min-width:190px;font-family:sans-serif;line-height:1.4;'>" +
                 "<strong style='font-size:1.05em;'>" + shortName + "</strong><br>" +
                 "<span style='font-size:0.85em;color:#555;'>" + result.display_name.split(",").slice(0, 3).join(",") + "</span><hr style='margin:6px 0;border:0;border-top:1px solid #ddd;'>" +
-                "<strong>Status:</strong> " + metrics.status + "<br>" +
-                "<strong>pH Level:</strong> " + metrics.ph + "<br>" +
-                "<strong>Turbidity:</strong> " + metrics.turbidity + "<br>" +
-                "<strong>Risk:</strong> " + metrics.risk +
-                "</div>";
+                "<strong>Location selected for an approximate report area.</strong></div>";
               locationMarker.bindPopup(popupHtml).openPopup();
             }
 
-            locationStatus.textContent = "Found: " + result.display_name + " (pH " + metrics.ph + ", " + metrics.turbidity + ").";
+            locationStatus.textContent = "Found: " + result.display_name + ". No water-quality measurements were inferred.";
           } else {
             locationStatus.textContent = "Location \"" + query + "\" not found. Try a nearby town, LGA, or tap the map.";
           }
@@ -298,13 +273,12 @@
             });
           }
           if (fallback) {
-            var metrics = getEstimatedMetrics(query);
             document.getElementById("report-map").scrollIntoView({ behavior: "smooth", block: "center" });
             setLocation(fallback[0], fallback[1], false);
             highlightLocation(fallback[0], fallback[1]);
             map.flyTo(fallback, 15, { duration: 1.2 });
             if (locationMarker) {
-              locationMarker.bindPopup("<strong>" + query + "</strong><br>Status: " + metrics.status + "<br>pH: " + metrics.ph + "<br>Turbidity: " + metrics.turbidity + "<br>Risk: " + metrics.risk).openPopup();
+              locationMarker.bindPopup("<strong>" + query + "</strong><br>Approximate location selected. No water-quality measurements were inferred.").openPopup();
             }
             locationStatus.textContent = "Found: " + query + " (offline area match).";
           } else {
@@ -368,7 +342,7 @@
       return;
     }
 
-    readOptionalPhoto().then(function (photo) {
+    readOptionalPhoto().then(async function (photoFile) {
       var values = new FormData(form);
       var observations = values.getAll("observations");
       var notes = String(values.get("notes") || "").trim();
@@ -396,31 +370,102 @@
       var lng = Math.round(Number(lngInput.value) * 100) / 100;
       var status = values.get("status");
       var risk = followUp.level.toLowerCase();
-      var source = window.AquaVanguardStore.saveReport({
+      var reportInput = {
         state: String(values.get("state")),
         name: String(values.get("name")).trim(),
         area: String(values.get("area")).trim(),
+        lga: String(values.get("lga") || "").trim(),
         type: String(values.get("type")),
+        waterSourceId: String(values.get("waterSourceId") || ""),
         status: String(status),
+        visibility: String(values.get("visibility") || "public"),
         risk: risk,
         followUpLevel: followUp.level,
+        riskReasons: followUp.reasons,
         followUpDate: followUpDate,
         followUpReasons: followUp.reasons,
         date: new Date().toLocaleDateString(),
         observation: descriptionParts.join(". "),
         lat: lat,
         lng: lng,
-        photo: photo
-      });
+        photo: photoFile
+      };
+      var source = null;
+      var submittedShared = false;
+      var sharedError = null;
+      var evidenceError = null;
+
+      if (window.AquaVanguardSharedStore &&
+          window.AquaVanguardSupabase &&
+          window.AquaVanguardSupabase.isConfigured()) {
+        try {
+          source = await window.AquaVanguardSharedStore.submitReport(reportInput);
+          submittedShared = true;
+          if (photoFile) {
+            try {
+              var evidence = await window.AquaVanguardSharedStore.uploadEvidence(
+                "community-observation-evidence",
+                photoFile
+              );
+              await window.AquaVanguardSharedStore.submitObservation(
+                reportInput.waterSourceId,
+                source.id,
+                "community_report_evidence",
+                descriptionParts.join(". "),
+                evidence.path
+              );
+            } catch (error) {
+              evidenceError = error;
+              console.error("AquaVanguard evidence upload failed after report submission:", error);
+            }
+          }
+        } catch (error) {
+          sharedError = error;
+          console.error("AquaVanguard shared report submission failed:", error);
+        }
+      }
+
+      if (!source) {
+        if (window.AquaVanguardSupabase &&
+            window.AquaVanguardSupabase.isConfigured()) {
+          source = { id: null, queued: true };
+        } else {
+          source = window.AquaVanguardStore.saveReport(reportInput);
+        }
+      }
 
       form.reset();
       clearLocation();
-      showFeedback("Report saved on this device at an approximate location. It is an unverified community observation, not a water-quality test.", false);
-      var diagnoseLink = document.createElement("a");
-      diagnoseLink.className = "btn btn-ghost";
-      diagnoseLink.href = "diagnose.html?source=" + encodeURIComponent(source.id);
-      diagnoseLink.textContent = "Diagnose this source";
-      feedback.appendChild(diagnoseLink);
+      if (submittedShared) {
+        showFeedback(
+          "Report submitted to the shared database. It is awaiting moderation and is not publicly visible until approved.",
+          false
+        );
+        if (evidenceError) {
+          var evidenceNotice = document.createElement("p");
+          evidenceNotice.textContent = "The report was submitted, but its optional evidence upload failed: " +
+            evidenceError.message;
+          feedback.appendChild(evidenceNotice);
+        }
+      } else if (sharedError) {
+        window.AquaVanguardSharedStore.queueReport(reportInput);
+        showFeedback(
+          "The shared submission failed. The report is queued on this device and will not be shown as submitted until the server confirms it.",
+          true
+        );
+      } else {
+        showFeedback(
+          "Report saved on this device at an approximate location. It is an unverified community observation, not a water-quality test.",
+          false
+        );
+      }
+      if (!source.queued && (source.sourceId || source.id)) {
+        var diagnoseLink = document.createElement("a");
+        diagnoseLink.className = "btn btn-ghost";
+        diagnoseLink.href = "diagnose.html?source=" + encodeURIComponent(source.sourceId || source.id);
+        diagnoseLink.textContent = "Diagnose this source";
+        feedback.appendChild(diagnoseLink);
+      }
 
       var reportedConcern = observations.indexOf("Possible fuel or chemical sheen") !== -1 ?
         "chemical" :
@@ -429,12 +474,53 @@
           "microbial" :
           observations.indexOf("Unusual color or cloudiness") !== -1 ?
             "cloudy" : "unknown";
-      var actionLink = document.createElement("a");
-      actionLink.className = "btn btn-ghost";
-      actionLink.href = "blueprints.html?concern=" + reportedConcern +
-        "&source=" + encodeURIComponent(source.id);
-      actionLink.textContent = "See related videos and next steps";
-      feedback.appendChild(actionLink);
+      if (!source.queued && (source.sourceId || source.id)) {
+        var actionLink = document.createElement("a");
+        actionLink.className = "btn btn-ghost";
+        actionLink.href = "blueprints.html?concern=" + reportedConcern +
+          "&source=" + encodeURIComponent(source.sourceId || source.id);
+        actionLink.textContent = "See related videos and next steps";
+        feedback.appendChild(actionLink);
+      }
+      function loadExistingSources() {
+        if (!window.AquaVanguardSharedStore ||
+            !window.AquaVanguardSupabase ||
+            !sourceSelect ||
+            !sourceStatus) return;
+        window.AquaVanguardSupabase.initialize().then(function () {
+          if (!window.AquaVanguardSupabase.isConfigured()) return;
+          return window.AquaVanguardSharedStore.findSources({ limit: 100 });
+        }).then(function (sources) {
+          if (!sources) return;
+          var stateValue = stateSelect.value;
+          var applicable = sources.filter(function (source) {
+            return source.state === stateValue;
+          });
+          applicable.forEach(function (source) {
+            var option = document.createElement("option");
+            option.value = source.id;
+            option.textContent =
+              source.publicId + " · " + source.name + " · " + source.area +
+              " · " + source.risk;
+            sourceSelect.appendChild(option);
+          });
+          sourceStatus.textContent = applicable.length ?
+            applicable.length + " existing shared source(s) available for the selected state." :
+            "No existing shared source is listed for the selected state. You may register a new source.";
+        }).catch(function (error) {
+          sourceStatus.textContent = "Shared sources could not be loaded. A browser-local draft is still available.";
+          console.error("AquaVanguard existing sources could not be loaded:", error);
+        });
+      }
+
+      stateSelect.addEventListener("change", function () {
+        Array.from(sourceSelect.querySelectorAll("option")).forEach(function (option) {
+          if (option.value) option.remove();
+        });
+        loadExistingSources();
+      });
+
+      loadExistingSources();
       refreshCount();
     }).catch(function (error) {
       showFeedback(error.message || "The report could not be saved.", true);
@@ -459,6 +545,7 @@
   });
 
   refreshCount();
+  window.addEventListener("aqv-auth-change", refreshCount);
 })();
 
 

@@ -142,6 +142,7 @@ The active app service worker is [`sw.js`](sw.js). It caches the local app pages
 | --- | --- |
 | `index.html` | Home page, workflow entry points, map preview, safety message, and facts ticker |
 | `map.html`, `map.js` | State map, risk filters, source list, and selected-source details |
+| `community-reports.html`, `community-reports.js` | Searchable and filterable browser-local community report directory and detail view |
 | `report.html`, `report.js` | Source-observation form, approximate location, optional photo, and local saves |
 | `diagnose.html`, `diagnose.js` | Observation screening, simulated examples, and user-entered test records |
 | `blueprints.html`, `act.js`, `video-library.js` | Concern-specific action guidance, videos/history, picture guidance, and budget estimate |
@@ -155,6 +156,29 @@ The active app service worker is [`sw.js`](sw.js). It caches the local app pages
 | `icons/` | SVG app and inline-letter artwork; generated PNG icons are added here |
 | `assets/offline-guides/` | Local photographs used by offline guide cards |
 | `tools/export-icons.html` | Browser-based SVG-to-PNG helper |
+| `backend/schema.sql`, `backend/README.md`, `backend/.env.example` | Prepared shared-backend schema and Supabase setup notes; no credentials are configured or services activated |
+| `supabase-client.js`, `supabase-store.js`, `scripts/generate-supabase-config.*` | Browser authentication/client, shared report adapter, offline queue hooks, and safe publishable-config generation |
+
+## Supabase setup
+
+The browser integration is prepared but the database has not been migrated and no shared report is claimed as working yet.
+
+1. In Supabase, open the SQL Editor and execute `backend/schema.sql`.
+2. Confirm the required tables and RLS policies appear in the Supabase dashboard.
+3. Configure Supabase Authentication redirect URLs for the local and Netlify site URLs.
+4. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Netlify. `SUPABASE_ANON_KEY` remains accepted as a compatibility name.
+5. For local static development, run `python scripts/generate-supabase-config.py`, then serve the project over `localhost` or HTTPS.
+6. Never add a service-role key or database password to the frontend, Netlify frontend variables, or Git.
+
+The local REST probe confirmed Supabase authentication is reachable, but the `reports` table currently returns 404 because the migration has not been executed.
+
+The current migration is source-centric:
+
+- `water_sources` is the permanent physical-source identity.
+- `reports` belongs to exactly one `water_source_id`.
+- `community_observations`, `follow_ups`, and `source_timeline_events` preserve separate history.
+- `verification_records` and `verification_parameters` belong to the physical source.
+- `verifier_credentials` requires administrator approval before professional verification inserts are permitted.
 
 ## Privacy, reliability, and scope
 

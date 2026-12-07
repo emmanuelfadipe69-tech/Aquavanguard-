@@ -250,9 +250,9 @@
         html += "th { background: #e2f5fc; color: #0a5266; }";
         html += ".notice { font-size: 0.85rem; color: #555; background: #fff8e6; padding: 0.75rem; border: 1px solid #ffeeba; }";
         html += "@media print { body { padding: 0; } button { display: none; } }</style></head><body>";
-        html += "<h1>AquaVanguard &middot; Official Community Water Dossier</h1>";
+        html += "<h1>AquaVanguard &middot; Local Community Water Summary</h1>";
         html += "<div class='meta'><p><strong>Generated on:</strong> " + new Date().toLocaleDateString() + "</p>";
-        html += "<p><strong>Target Regulators:</strong> Lagos State Water Regulatory Commission (LASWARCO) / Ondo State Water Corporation / LGA Environmental Health Officers.</p></div>";
+        html += "<p>This summary is generated from records stored in this browser. It is not an official report or verified regulatory submission.</p></div>";
         html += "<h2>1. Community Water Source Observations (" + reports.length + " saved)</h2>";
         if (reports.length === 0) {
           html += "<p>No community reports saved on this device.</p>";
@@ -275,7 +275,7 @@
           html += "</tbody></table>";
         }
 
-        html += "<div class='notice'><strong>Disclaimer:</strong> This dossier contains citizen-generated observations and self-reported retest logs collected via AquaVanguard. It is designed to assist local water officers and public health authorities in prioritizing inspection, testing, and remediation sites.</div>";
+        html += "<div class='notice'><strong>Disclaimer:</strong> This summary contains citizen-generated observations and self-reported retest logs collected via AquaVanguard. It has not been reviewed or verified by a laboratory or public authority.</div>";
         html += "<div style='margin-top: 2rem; text-align: center;'><button onclick='window.print()' style='padding: 0.75rem 1.5rem; background: #0a5266; color: #fff; border: none; border-radius: 4px; font-size: 1rem; cursor: pointer;'>Print / Save as PDF</button></div>";
         html += "</body></html>";
 

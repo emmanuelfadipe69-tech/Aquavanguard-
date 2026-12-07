@@ -39,6 +39,7 @@
         </button>
         <nav class="nav" id="site-navigation" aria-label="Main">
             <a href="map.html">Map</a>
+            <a href="community-reports.html">Community Reports</a>
             <a href="diagnose.html">Diagnose</a>
             <a href="blueprints.html">Act</a>
             <a class="nav-offline" href="offline-guides.html">Offline guides</a>
@@ -63,7 +64,7 @@
         <section class="page-hero">
             <span class="step-tag">Step 1 &middot; Report</span>
             <h1>Report a water source</h1>
-            <p class="lead">Add an approximate location and what you observed. This demo saves reports only in this browser; it does not send them to a server.</p>
+            <p class="lead">Add an approximate location and what you observed. You can save a local draft or submit a shared report after signing in; shared reports remain private until moderation approves them.</p>
         </section>
 
         <section class="report-app" aria-label="New community water-source report">
@@ -74,7 +75,17 @@
 
             <form id="report-form" class="report-form">
                 <fieldset class="report-fieldset">
-                    <legend>1. Identify the source</legend>
+                    <legend>1. Choose or register a physical water source</legend>
+                    <label>
+                        Existing source
+                        <select id="report-source-id" name="waterSourceId">
+                            <option value="">Register a new source</option>
+                        </select>
+                    </label>
+                    <p id="report-source-status" class="report-hint" role="status">Existing shared sources appear when Supabase is configured and loaded. Otherwise, this submission remains browser-local.</p>
+                </fieldset>
+
+                <fieldset class="report-fieldset">
                     <label>
                         Source name <span aria-hidden="true">*</span>
                         <input name="name" type="text" maxlength="70" required placeholder="For example: Community borehole">
@@ -82,6 +93,10 @@
                     <label>
                         Approximate area / community <span aria-hidden="true">*</span>
                         <input name="area" type="text" maxlength="70" required placeholder="For example: Makoko">
+                    </label>
+                    <label>
+                        Local government area (optional)
+                        <input name="lga" type="text" maxlength="70" placeholder="For example: Lagos Mainland">
                     </label>
                     <label>
                         State <span aria-hidden="true">*</span>
@@ -106,7 +121,7 @@
                 </fieldset>
 
                 <fieldset class="report-fieldset">
-                    <legend>2. Choose an approximate point</legend>
+                    <legend>3. Choose an approximate point</legend>
                     <p class="report-hint">Tap the map, or use your device location. The saved coordinates are rounded; precise location is not displayed on the public-style map.</p>
                     <div class="report-location-actions">
                         <button id="report-use-location" class="btn btn-ghost" type="button">Use approximate device location</button>
@@ -122,7 +137,7 @@
                 </fieldset>
 
                 <fieldset class="report-fieldset">
-                    <legend>3. What is the source status?</legend>
+                    <legend>4. What is the source status?</legend>
                     <div class="report-status-options">
                         <label class="report-status-option">
                             <input type="radio" name="status" value="problem" required>
@@ -141,7 +156,7 @@
                 </fieldset>
 
                 <fieldset class="report-fieldset">
-                    <legend>4. Record what you observed</legend>
+                    <legend>5. Record what you observed</legend>
                     <div class="report-observation-options">
                         <label><input type="checkbox" name="observations" value="Unusual color or cloudiness"> Unusual color or cloudiness</label>
                         <label><input type="checkbox" name="observations" value="Unusual smell"> Unusual smell</label>
@@ -161,16 +176,31 @@
                     <p class="report-hint">The photo is resized before local storage. Do not photograph people, addresses, or private property.</p>
                 </fieldset>
 
+                <fieldset class="report-fieldset">
+                    <legend>6. Privacy choice</legend>
+                    <label>
+                        Report visibility
+                        <select name="visibility" required>
+                            <option value="public">Request community discovery (moderator approval required)</option>
+                            <option value="private">Keep private</option>
+                        </select>
+                    </label>
+                    <label class="verify-confirmation">
+                        <input name="privacyConsent" type="checkbox" required>
+                        <span>I confirm this report contains no names, addresses, contact details, or private property information.</span>
+                    </label>
+                </fieldset>
+
                 <div class="report-form-actions">
-                    <button class="btn btn-primary" type="submit">Save report on this device</button>
+                    <button class="btn btn-primary" type="submit">Save draft or submit shared report</button>
                     <button class="btn btn-ghost" type="reset">Clear form</button>
                 </div>
             </form>
 
             <div id="report-feedback" class="report-feedback" role="status" hidden></div>
             <div class="report-local-records">
-                <h2>Your saved reports on this device</h2>
-                <p id="report-count">Loading local reports...</p>
+                <h2>Your reports</h2>
+                <p id="report-count">Loading reports...</p>
                 <ul id="report-list" class="report-list" aria-label="Saved reports"></ul>
                 <a class="btn btn-ghost" href="map.html">View reports on the map</a>
                 <button id="report-clear-local" class="btn btn-ghost" type="button">Clear all local demo records</button>
@@ -198,6 +228,9 @@
 
     <script src="i18n.js"></script>
     <script src="app.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="supabase-store.js"></script>
     <script src="water-data.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>

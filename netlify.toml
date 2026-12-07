@@ -1,0 +1,8 @@
+[build]
+  command = "node scripts/generate-supabase-config.mjs"
+  publish = "."
+
+[[headers]]
+  for = "/supabase-config.js"
+  [headers.values]
+    Cache-Control = "no-store"

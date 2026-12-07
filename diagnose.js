@@ -94,6 +94,34 @@
     if (!sourceId || !source) return;
     if (saveStatus) saveStatus.hidden = true;
 
+    if (window.AquaVanguardSupabase &&
+        window.AquaVanguardSupabase.isConfigured() &&
+        window.AquaVanguardSharedStore) {
+      window.AquaVanguardSharedStore.getPublicSource(sourceId).then(function (sharedSource) {
+        if (!sharedSource) throw new Error("This water source is not available for shared follow-ups.");
+        return window.AquaVanguardSharedStore.submitFollowUp(
+          sharedSource.id,
+          null,
+          "preliminary_screening",
+          outcome.level,
+          "risk level",
+          "AquaVanguard observation-based screening",
+          null
+        );
+      }).then(function () {
+        if (saveStatus) {
+          saveStatus.textContent = "Follow-up submitted for moderation. It is not a laboratory test or a verified safety result.";
+          saveStatus.hidden = false;
+        }
+      }).catch(function (error) {
+        if (saveStatus) {
+          saveStatus.textContent = error.message || "The shared follow-up could not be submitted.";
+          saveStatus.hidden = false;
+        }
+      });
+      return;
+    }
+
     try {
       if (!window.AquaVanguardStore || !window.AquaVanguardStore.saveFollowUp) {
         throw new Error("The related source could not be updated in this browser.");

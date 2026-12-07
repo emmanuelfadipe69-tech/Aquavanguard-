@@ -97,6 +97,7 @@
         </button>
         <nav class="nav" id="site-navigation" aria-label="Main">
             <a href="map.html">Map</a>
+            <a href="community-reports.html">Community Reports</a>
             <a href="diagnose.html">Diagnose</a>
             <a href="blueprints.html">Act</a>
             <a class="nav-offline" href="offline-guides.html">Offline guides</a>
@@ -161,9 +162,9 @@
         <!-- Counters are tappable too -->
         <section class="section" aria-label="Community progress">
             <div class="stats">
-                <a class="stat" href="map.html"><strong>128</strong><span>Sources reported</span></a>
-                <a class="stat" href="community.html"><strong>74</strong><span>Retested</span></a>
-                <a class="stat" href="community.html"><strong>41</strong><span>Improved</span></a>
+                <a class="stat" href="map.html"><strong id="home-reports-count">0</strong><span>Reports on this device</span></a>
+                <a class="stat" href="community.html"><strong id="home-retests-count">0</strong><span>Local retests</span></a>
+                <a class="stat" href="community.html"><strong id="home-verified-count">0</strong><span>Independently verified</span></a>
             </div>
             <p class="fineprint">Sample numbers for the demo.</p>
         </section>
@@ -230,6 +231,10 @@
     </footer>
 
     <script src="i18n.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="supabase-store.js"></script>
+    <script src="water-data.js"></script>
     <script src="app.js"></script>
 </body>
 

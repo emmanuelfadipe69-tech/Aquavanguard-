@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Reports | AquaVanguard</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Discover community water-source observations and report updates.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="page community-reports-page">
+  <header class="site-header">
+    <a class="wordmark" href="index.html"><span class="logo-word" aria-label="AquaVanguard"><img class="logo-a" src="icons/logo-a.svg" alt="" aria-hidden="true">QUAVANGUARD</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label="Open navigation menu">
+      <span class="menu-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="menu-toggle-label">Menu</span>
+    </button>
+    <nav class="nav" id="site-navigation" aria-label="Main">
+      <a href="map.html">Map</a>
+      <a href="community-reports.html" aria-current="page">Community Reports</a>
+      <a href="diagnose.html">Diagnose</a>
+      <a href="blueprints.html">Act</a>
+      <a class="nav-offline" href="offline-guides.html">Offline guides</a>
+      <a href="community.html">Verify</a>
+      <a href="impact.html">Impact</a>
+      <a class="nav-cta" href="report.html">Report</a>
+    </nav>
+  </header>
+
+  <main>
+    <a class="back" href="index.html">&larr; Back to home</a>
+    <section class="page-hero">
+      <span class="step-tag">Community discovery</span>
+      <h1>Community Reports</h1>
+      <p class="lead">Search and follow water-source observations submitted by people using this device. Shared online discovery will begin when the database is connected.</p>
+    </section>
+
+    <section class="community-reports-app" aria-label="Community report discovery">
+      <div class="community-reports-notice" role="note">
+        <strong>Current scope: browser-local reports</strong>
+        <p>These reports are saved only in this browser. They are not shared with another device or the public until a secure shared database is configured and tested.</p>
+      </div>
+
+      <div id="community-directory-view">
+        <form id="community-reports-search" class="community-reports-search" role="search">
+          <label for="community-search-input">Search reports
+            <input id="community-search-input" type="search" placeholder="Report ID, source name, community, state, or keyword">
+          </label>
+          <label for="community-state-filter">State
+            <select id="community-state-filter">
+              <option value="all">All states</option>
+              <option value="lagos">Lagos State</option>
+              <option value="ondo">Ondo State</option>
+            </select>
+          </label>
+          <label for="community-type-filter">Source type
+            <select id="community-type-filter">
+              <option value="all">All source types</option>
+              <option value="River">River</option>
+              <option value="Stream">Stream</option>
+              <option value="Well">Well</option>
+              <option value="Borehole">Borehole</option>
+              <option value="Tap">Tap</option>
+              <option value="Pond">Pond</option>
+              <option value="Lake">Lake</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label for="community-concern-filter">Concern
+            <select id="community-concern-filter">
+              <option value="all">All concerns</option>
+              <option value="High">Red — High risk</option>
+              <option value="Medium">Orange — Medium risk</option>
+              <option value="Low">Green — Low risk</option>
+            </select>
+          </label>
+          <label for="community-status-filter">Status
+            <select id="community-status-filter">
+              <option value="all">All statuses</option>
+              <option value="submitted">Submitted</option>
+              <option value="awaiting-review">Awaiting review</option>
+              <option value="under-review">Under review</option>
+              <option value="referred">Referred to organisation</option>
+              <option value="action-reported">Action reported</option>
+              <option value="follow-up-recorded">Follow-up recorded</option>
+              <option value="verification-pending">Verification pending</option>
+              <option value="independently-reviewed">Independently reviewed</option>
+              <option value="closed">Closed or archived</option>
+            </select>
+          </label>
+          <label for="community-verification-filter">Professional verification
+            <select id="community-verification-filter">
+              <option value="all">All verification statuses</option>
+              <option value="not_verified">Not yet professionally verified</option>
+              <option value="professionally_verified">Current professional assessment</option>
+              <option value="verification_rejected">Verification rejected</option>
+              <option value="retesting_recommended">Retesting recommended</option>
+              <option value="outdated">Historical assessment — outdated</option>
+            </select>
+          </label>
+          <label for="community-sort">Sort
+            <select id="community-sort">
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="updated">Recently updated</option>
+              <option value="follow-up">Recent follow-ups</option>
+              <option value="review">Awaiting review</option>
+            </select>
+          </label>
+          <div class="community-reports-search-actions">
+            <button class="btn btn-primary" type="submit">Apply filters</button>
+            <button id="community-reset-filters" class="btn btn-ghost" type="button">Reset filters</button>
+          </div>
+        </form>
+
+        <div class="community-reports-results-heading">
+          <p id="community-reports-count" role="status" aria-live="polite">Loading reports...</p>
+        </div>
+        <div id="community-reports-grid" class="community-reports-grid"></div>
+        <nav id="community-reports-pagination" class="community-reports-pagination" aria-label="Community report pages"></nav>
+      </div>
+
+      <article id="community-report-detail" class="community-report-detail" hidden></article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="map.html">Map</a>
+      <a href="community-reports.html">Community Reports</a>
+      <a href="report.html">Report</a>
+      <a href="diagnose.html">Diagnose</a>
+      <a href="community.html">Verify</a>
+      <a href="impact.html">Impact</a>
+    </nav>
+    <p>&copy; <span id="year"></span> <span class="logo-word" aria-label="AquaVanguard"><img class="logo-a" src="icons/logo-a.svg" alt="" aria-hidden="true">QUAVANGUARD</span></p>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="supabase-store.js"></script>
+  <script src="water-data.js"></script>
+  <script src="community-reports.js"></script>
+</body>
+</html>

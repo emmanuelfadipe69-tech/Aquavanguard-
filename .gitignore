@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+supabase-config.js
+node_modules/
+dist/
