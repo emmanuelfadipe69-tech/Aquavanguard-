@@ -6,3 +6,8 @@
   for = "/supabase-config.js"
   [headers.values]
     Cache-Control = "no-store"
+
+[[headers]]
+  for = "/google-maps-runtime-config.js"
+  [headers.values]
+    Cache-Control = "no-store"

@@ -19,22 +19,22 @@ AquaVanguard is a community water-safety prototype that guides people through a 
 - A safety reminder about the limits of household filters.
 - A “Did you know?” ticker with 49 short water-quality facts, grouped across contamination, safe drinking and filtration, testing, natural events, and community action. It rotates automatically, can be paused or navigated manually, and stays manual for visitors who prefer reduced motion.
 
-### 2. Map — browse example and community reports
+### 2. Map — browse approved community water-source reports
 
-[`map.html`](map.html) presents a Leaflet map for **Lagos State** and **Ondo State**, alongside a selectable report list. Visitors can:
+[`map.html`](map.html) presents a Google Map for **Lagos State** and **Ondo State**, alongside a selectable report list. It loads publicly approved water-source records from the configured Supabase project. Visitors can:
 
-- Filter the displayed sources by high, medium, or low demo risk.
-- Switch between the two states and inspect a source’s approximate area, type, date, and observation.
+- Search for a location using Google Places (New), and filter water-source records by high, medium, low, or all risk levels.
+- Switch between the two states and inspect a source’s approximate area, type, date, status, and observation.
 - Continue to observation screening for a selected source.
 - Open a retest form for a saved community report.
 
-The map includes fictional sample sources and any reports saved in the current browser. Risk labels summarize observations; they are not test results or safety clearances. Map tiles require an internet connection, though cached app pages and report lists may still be available offline.
+Google Places search results are location suggestions only; they are never presented as AquaVanguard water sources. Risk labels summarize observations; they are not test results or safety clearances. Google Maps requires an internet connection.
 
 ### 3. Report — record a local observation
 
 [`report.html`](report.html) provides a guided form to record a source name, approximate community, state, source type, observed status, and visible concerns such as cloudiness, unusual smell, nearby waste, or a possible spill. A visitor can select an approximate point on the map or request device location, and may attach a photo.
 
-- Reports are saved in the browser on that device; they are **not uploaded to a server** or shared with other people.
+- When Supabase is configured and the visitor is signed in, reports can be submitted to the shared database and remain private until moderation approves them. Without a configured shared service, reports are saved in the browser on that device.
 - Selected coordinates are rounded before saving/displaying to reduce location precision.
 - Optional images are resized and compressed in the browser before local storage.
 - The form warns visitors not to enter private details or approach unsafe water.
@@ -116,11 +116,14 @@ This prototype has no moderator, server, or independent test-provider integratio
 
 ## Run locally
 
-This is a static HTML, CSS, and vanilla JavaScript project. There is no package installation, compile step, backend, or database setup.
+This is a static HTML, CSS, and vanilla JavaScript project. There is no package installation or bundler. A small Node script generates the Supabase and Google Maps browser configuration files from environment variables at build time.
 
 1. Open the project folder in Visual Studio Code.
-2. Start the **Live Server** extension from the project root (typically `http://127.0.0.1:5500`).
-3. Open `http://127.0.0.1:5500/index.html`.
+2. Copy the root `.env.example` to `.env` and set `GOOGLE_MAPS_API_KEY=YOUR_RESTRICTED_BROWSER_KEY`. Add the Supabase URL and publishable key there too if using the shared database.
+3. Run `node scripts/generate-supabase-config.mjs` from the project root to write the git-ignored `supabase-config.js` and `google-maps-runtime-config.js`, then start the **Live Server** extension (typically `http://127.0.0.1:5500`).
+4. Open `http://127.0.0.1:5500/index.html`.
+
+`google-maps-config.js` loads Maps JavaScript API and Places API (New) once for both map pages. The generated `google-maps-runtime-config.js` contains the browser key because it must be sent to the browser; it is not a backend secret. Restrict that key in Google Cloud to the Maps JavaScript API and Places API (New), with HTTP referrers for your local origin and deployed site. Never put service-role keys, database passwords, or other backend secrets in frontend configuration.
 
 Use `localhost`/Live Server or HTTPS for service-worker and install features; browsers restrict these APIs on ordinary `file://` pages. For the icon exporter, open `http://127.0.0.1:5500/tools/export-icons.html`.
 
@@ -141,7 +144,7 @@ The active app service worker is [`sw.js`](sw.js). It caches the local app pages
 | Path | Purpose |
 | --- | --- |
 | `index.html` | Home page, workflow entry points, map preview, safety message, and facts ticker |
-| `map.html`, `map.js` | State map, risk filters, source list, and selected-source details |
+| `map.html`, `map.js`, `google-maps-config.js` | Google Maps/Places loader, state map, risk filters, Supabase source list, and selected-source details |
 | `community-reports.html`, `community-reports.js` | Searchable and filterable browser-local community report directory and detail view |
 | `report.html`, `report.js` | Source-observation form, approximate location, optional photo, and local saves |
 | `diagnose.html`, `diagnose.js` | Observation screening, simulated examples, and user-entered test records |
@@ -157,7 +160,7 @@ The active app service worker is [`sw.js`](sw.js). It caches the local app pages
 | `assets/offline-guides/` | Local photographs used by offline guide cards |
 | `tools/export-icons.html` | Browser-based SVG-to-PNG helper |
 | `backend/schema.sql`, `backend/README.md`, `backend/.env.example` | Prepared shared-backend schema and Supabase setup notes; no credentials are configured or services activated |
-| `supabase-client.js`, `supabase-store.js`, `scripts/generate-supabase-config.*` | Browser authentication/client, shared report adapter, offline queue hooks, and safe publishable-config generation |
+| `supabase-client.js`, `supabase-store.js`, `scripts/generate-supabase-config.*` | Browser authentication/client, shared report adapter, offline queue hooks, and browser config generation for Supabase and Google Maps |
 
 ## Supabase setup
 
@@ -167,8 +170,10 @@ The browser integration is prepared but the database has not been migrated and n
 2. Confirm the required tables and RLS policies appear in the Supabase dashboard.
 3. Configure Supabase Authentication redirect URLs for the local and Netlify site URLs.
 4. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Netlify. `SUPABASE_ANON_KEY` remains accepted as a compatibility name.
-5. For local static development, run `python scripts/generate-supabase-config.py`, then serve the project over `localhost` or HTTPS.
-6. Never add a service-role key or database password to the frontend, Netlify frontend variables, or Git.
+5. Set `GOOGLE_MAPS_API_KEY` in Netlify’s Site configuration → Environment variables, available to the build. Use a browser key restricted to the Maps JavaScript API and Places API (New), and restrict HTTP referrers to your deployed site and any required deploy-preview hostnames.
+6. The existing Netlify build command, `node scripts/generate-supabase-config.mjs`, generates `supabase-config.js` and `google-maps-runtime-config.js` before publishing the static root; no additional build tooling is required. The same generator can be run locally after adding the key to the root `.env`.
+7. For another static host, configure the same environment variables in its build environment and run the generator before publishing. The browser-facing key will remain visible in `google-maps-runtime-config.js`; protect it with Google Cloud API and referrer restrictions, not secrecy.
+8. Never add a service-role key or database password to the frontend, Netlify frontend variables, or Git.
 
 The local REST probe confirmed Supabase authentication is reachable, but the `reports` table currently returns 404 because the migration has not been executed.
 
@@ -187,8 +192,8 @@ The current migration is source-centric:
 - Demo map entries, home-page counters, and simulated test scenarios are illustrative; they are not live community statistics, public-health alerts, or lab results.
 - Observation screening is deliberately precautionary and is not a validated risk score or diagnosis.
 - No guide or improvised filter can confirm drinking-water safety. Follow current local advisories and obtain suitable testing and qualified advice.
-- Internet access is needed for third-party map tiles, YouTube playback, and linked external resources. Cached app pages and bundled guide content are the offline-focused parts.
-- The map uses Leaflet from a CDN and Esri-hosted map tiles. Video playback uses YouTube embeds. Those external services may be unavailable, change, or apply their own usage and availability rules.
+- Internet access is needed for Google Maps/Places, YouTube playback, and linked external resources. Cached app pages and bundled guide content are the offline-focused parts.
+- Video playback uses YouTube embeds. Those external services may be unavailable, change, or apply their own usage and availability rules.
 - The interface uses responsive layouts, semantic forms, visible keyboard focus, and status announcements for important dynamic updates. At 700px and narrower, the header menu exposes all six main destinations; forms and map details reflow for phones, and the footer links remain available. The home-page fact ticker respects the reduced-motion preference.
 
 

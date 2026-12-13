@@ -10,9 +10,6 @@
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-
     <style id="mobile-responsive-fix">
         @media screen and (max-width: 820px) {
             html, body { width: 100% !important; max-width: 100vw !important; overflow-x: hidden !important; font-size: 16px !important; }
@@ -64,12 +61,12 @@
         <section class="page-hero">
             <span class="step-tag">Community water reports</span>
             <h1>Water sources by state</h1>
-            <p class="lead">Choose Lagos or Ondo to explore illustrative samples and community reports saved in this browser.</p>
+            <p class="lead">Choose Lagos or Ondo to explore publicly approved community water-source reports. Reports are observations, not verified tests.</p>
         </section>
 
         <section id="water-map-app" class="water-map-app" aria-label="Statewide water source reports">
             <div class="map-demo-note" role="note">
-                <strong>Demo map:</strong> Sample reports are illustrative; community reports are user-entered and unverified. Neither is a verified measurement or current public-health guidance.
+                <strong>Community map:</strong> AquaVanguard markers come only from publicly approved water-source reports. Google Maps place results are location suggestions, not water-source reports or verified measurements.
             </div>
             <p class="map-level-legend">High: warning signs such as a fuel or chemical sign, sewage signs or flooding. Medium: some signs. Low: no obvious signs seen. None of these levels means water is safe or unsafe.</p>
 
@@ -99,7 +96,7 @@
                         <input id="map-location-search" type="search" placeholder="Search area or landmark on map (e.g. Makoko, Akure, Ikeja, Lekki)..." style="flex: 1; min-width: 240px; padding: 0.7rem 0.9rem; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.6); color: #fff; border-radius: 6px; font-size: 1rem;">
                         <button id="map-search-btn" class="btn btn-primary" type="button">Search map</button>
                     </div>
-                    <div id="source-map" class="source-map" role="region" aria-label="Interactive map of sample Lagos State water reports"></div>
+                    <div id="source-map" class="source-map" role="region" aria-label="Interactive map of publicly approved AquaVanguard water-source reports"></div>
                     <p id="map-status" class="map-status" role="status" hidden></p>
                     <p class="map-zoom-note">Two-finger scroll to move the map; pinch to zoom. You can also use +/−.</p>
                 </div>
@@ -168,7 +165,7 @@
                     </section>
 
                     <section class="source-list-section" aria-labelledby="source-list-title">
-                        <h2 id="source-list-title">Community and demo reports</h2>
+                        <h2 id="source-list-title">Community water sources</h2>
                         <ul id="source-list" class="source-list"></ul>
                     </section>
                 </aside>
@@ -177,7 +174,7 @@
             <section class="state-picker" aria-labelledby="state-picker-title">
                 <div>
                     <h2 id="state-picker-title">Explore by state</h2>
-                    <p>Select a state to move the map and view its sample reports.</p>
+                    <p>Select a state to move the map and view its publicly approved reports.</p>
                 </div>
                 <div class="state-options" role="group" aria-label="Choose a state">
                     <button class="state-option is-active" type="button" data-state-selector="lagos"
@@ -254,13 +251,13 @@
     <script src="i18n.js"></script>
     <script src="app.js"></script>
     <script src="supabase-config.js"></script>
+    <script src="google-maps-runtime-config.js"></script>
+    <script src="google-maps-config.js"></script>
     <script src="supabase-client.js"></script>
     <script src="supabase-store.js"></script>
     <script src="data.js"></script>
     <script src="water-data.js"></script>
     <script src="risk.js"></script>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="map.js"></script>
 </body>
 

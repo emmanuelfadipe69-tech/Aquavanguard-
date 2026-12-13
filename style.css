@@ -1708,33 +1708,6 @@ a.stat:active {
     z-index: 0;
 }
 
-.source-map .leaflet-control-attribution {
-    font-size: 10px;
-}
-
-.source-map .leaflet-control-zoom a {
-    width: 42px;
-    height: 42px;
-    line-height: 40px;
-    color: #0a2540;
-    font-size: 24px;
-    font-weight: 700;
-}
-
-.source-map .leaflet-control-zoom {
-    border: 1px solid rgba(10, 37, 64, 0.22);
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(10, 37, 64, 0.22);
-    overflow: hidden;
-}
-
-.source-map .leaflet-control-zoom a:focus-visible {
-    position: relative;
-    z-index: 1;
-    outline: 3px solid #1976a5;
-    outline-offset: -3px;
-}
-
 .map-zoom-note {
     padding: 0.3rem 0.65rem;
     background: rgba(10, 37, 64, 0.82);
@@ -2225,12 +2198,6 @@ a.stat:active {
 
     .map-sidebar {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    .source-map.leaflet-touch .leaflet-control-zoom a {
-        width: 44px;
-        height: 44px;
-        line-height: 42px;
     }
 
     .source-list-button,

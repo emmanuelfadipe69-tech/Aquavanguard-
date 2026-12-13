@@ -29,10 +29,19 @@ const googleMapsApiKey =
   backendEnv.GOOGLE_MAPS_API_KEY ||
   "";
 
-const output = `window.__AQUAVANGUARD_SUPABASE_CONFIG__ = Object.freeze(${JSON.stringify({
+const supabaseConfig = {
   url,
-  publishableKey,
-  googleMapsApiKey
-})});\n`;
+  publishableKey
+};
+const googleMapsConfig = { apiKey: googleMapsApiKey };
 
-fs.writeFileSync(path.resolve("supabase-config.js"), output, "utf8");
+fs.writeFileSync(
+  path.resolve("supabase-config.js"),
+  `window.__AQUAVANGUARD_SUPABASE_CONFIG__ = Object.freeze(${JSON.stringify(supabaseConfig)});\n`,
+  "utf8"
+);
+fs.writeFileSync(
+  path.resolve("google-maps-runtime-config.js"),
+  `window.__AQUAVANGUARD_GOOGLE_MAPS_CONFIG__ = Object.freeze(${JSON.stringify(googleMapsConfig)});\n`,
+  "utf8"
+);

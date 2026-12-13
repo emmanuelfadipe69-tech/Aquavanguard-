@@ -350,7 +350,7 @@
       infoWindow = new window.google.maps.InfoWindow();
       var searchInput = document.getElementById("map-location-search");
       var searchButton = document.getElementById("map-search-btn");
-      window.AquaVanguardGoogleMaps.attachPlaceAutocomplete(searchInput, map, function (place, error) {
+      searchInput = window.AquaVanguardGoogleMaps.attachPlaceAutocomplete(searchInput, map, function (place, error) {
         if (error) {
           showStatus(error.message, true);
           return;
@@ -364,16 +364,14 @@
             "</strong><br><small>Google Maps place only. This is not an AquaVanguard water-source report.</small>"
         });
         placeInfo.open({ map: map, anchor: searchMarker });
-        showStatus("Place selected. A Google Maps place is not an AquaVanguard water-source report.");
+        showStatus("Place selected at " + place.lat.toFixed(5) + ", " + place.lng.toFixed(5) +
+          ". A Google Maps place is not an AquaVanguard water-source report.");
         activeStateId = "all";
         updateMarkers();
       });
       searchButton.addEventListener("click", function () {
         searchInput.focus();
         showStatus("Type a place and choose a suggestion from Google Places.");
-      });
-      searchInput.addEventListener("keydown", function (event) {
-        if (event.key === "Enter") event.preventDefault();
       });
       map.addListener("click", function (event) {
         showStatus("Map location: " + event.latLng.lat().toFixed(5) + ", " +
@@ -421,14 +419,16 @@
     });
   });
 
-  retryButton.addEventListener("click", function () {
-    retryButton.disabled = true;
-    Promise.resolve(map ? loadSources() : initializeMap()).catch(function (error) {
-      console.error("AquaVanguard map retry failed:", error);
-    }).then(function () {
-      retryButton.disabled = false;
+  if (retryButton) {
+    retryButton.addEventListener("click", function () {
+      retryButton.disabled = true;
+      Promise.resolve(map ? loadSources() : initializeMap()).catch(function (error) {
+        console.error("AquaVanguard map retry failed:", error);
+      }).then(function () {
+        retryButton.disabled = false;
+      });
     });
-  });
+  }
 
   document.querySelectorAll("[data-risk-filter]").forEach(function (button) {
     button.addEventListener("click", function () {

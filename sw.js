@@ -1,6 +1,6 @@
 "use strict";
 
-var CACHE_NAME = "AquaVanguard-pwa-v13";
+var CACHE_NAME = "AquaVanguard-pwa-v14";
 var APP_SHELL = [
   "./",
   "./index.html",
@@ -24,6 +24,7 @@ var APP_SHELL = [
   "./risk.js",
   "./diagnose.js",
   "./map.js",
+  "./google-maps-config.js",
   "./offline-directory.js",
   "./offline-guide-data.js",
   "./offline-guide.js",
@@ -144,6 +145,7 @@ self.addEventListener("fetch", function (event) {
 
   var requestUrl = new URL(request.url);
   if (requestUrl.origin !== self.location.origin) return;
+  if (requestUrl.pathname === new URL("./google-maps-runtime-config.js", self.location).pathname) return;
 
   event.respondWith(
     caches.open(CACHE_NAME).then(function (cache) {
