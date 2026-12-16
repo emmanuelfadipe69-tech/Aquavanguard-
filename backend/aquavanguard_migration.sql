@@ -4619,13 +4619,16 @@ execute on function public.is_public_verification (uuid) to anon,
 authenticated;
 
 grant
-execute on function public.is_own_source_registration (uuid) to authenticated;
+execute on function public.is_own_source_registration (uuid) to anon,
+authenticated;
 
 grant
-execute on function public.is_own_report (uuid) to authenticated;
+execute on function public.is_own_report (uuid) to anon,
+authenticated;
 
 grant
-execute on function public.is_own_observation (uuid) to authenticated;
+execute on function public.is_own_observation (uuid) to anon,
+authenticated;
 
 grant
 execute on function public.is_own_follow_up (uuid) to authenticated;

@@ -11,6 +11,37 @@ The application is a static HTML/CSS/JavaScript PWA. Supabase is used only from 
 
 For Netlify, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Site configuration > Environment variables. The build command is `node scripts/generate-supabase-config.mjs`, and the publish directory is the repository root. Do not configure a service-role key.
 
+## Fix source-directory policy helper permissions
+
+If public source reads fail with `permission denied for function is_own_source_registration`, `is_own_report`, or `is_own_observation`, run `fix_source_registration_rls_grant.sql` in the Supabase SQL Editor as the project database owner. The `water_source_directory` view reads approved sources and counts public reports and observations; PostgreSQL evaluates the existing RLS policies on those tables too. The script revokes `EXECUTE` from `PUBLIC`, then grants it only on these three ownership-check helpers to `anon` and `authenticated`, which need to evaluate those policies. Anonymous calls to the checks return false because `auth.uid()` is null. The script does not change any RLS policy or expose private row data. The complete `schema.sql` and `aquavanguard_migration.sql` also include these restricted permissions for future project setup.
+
+After applying it, confirm the explicit function ACLs:
+
+```sql
+select
+  has_function_privilege('anon', 'public.is_own_source_registration(uuid)', 'EXECUTE') as anon_can_execute,
+  has_function_privilege('authenticated', 'public.is_own_source_registration(uuid)', 'EXECUTE') as authenticated_can_execute,
+  has_function_privilege('anon', 'public.is_own_report(uuid)', 'EXECUTE') as anon_can_check_reports,
+  has_function_privilege('anon', 'public.is_own_observation(uuid)', 'EXECUTE') as anon_can_check_observations;
+```
+
+All four results should be `true`. To exercise the protected directory query under each API role from the SQL Editor:
+
+```sql
+begin;
+set local role anon;
+select count(*) from public.water_source_directory;
+rollback;
+
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000000', true);
+select count(*) from public.water_source_directory;
+rollback;
+```
+
+These are role/permission smoke tests, not a substitute for checking the Map page with an actual signed-in user and the project’s real public source records.
+
 ## Migration contents and compatibility
 
 `schema.sql` is the complete, rerunnable SQL migration for the AquaVanguard public schema and Supabase Storage. It creates the source-centric tables, RPCs, RLS policies, indexes, four private evidence buckets, and Storage policies.

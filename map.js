@@ -48,6 +48,21 @@
     status.classList.toggle("is-error", Boolean(isError));
   }
 
+  function withTimeout(promise, timeoutMs, message) {
+    return new Promise(function (resolve, reject) {
+      var timeout = window.setTimeout(function () {
+        reject(new Error(message));
+      }, timeoutMs);
+      Promise.resolve(promise).then(function (value) {
+        window.clearTimeout(timeout);
+        resolve(value);
+      }, function (error) {
+        window.clearTimeout(timeout);
+        reject(error);
+      });
+    });
+  }
+
   function normalizeState(value) {
     return String(value || "").toLowerCase().replace(/\s+state$/i, "").trim();
   }
@@ -300,17 +315,23 @@
   }
 
   function loadSources() {
+    resultsCount.textContent = "Loading publicly approved water sources…";
     if (!window.AquaVanguardSharedStore || !window.AquaVanguardSupabase) {
+      resultsCount.textContent = "Water sources could not be loaded.";
       showStatus("Shared water-source service is unavailable. Try again after configuration.", true);
       return Promise.reject(new Error("Supabase shared source service is unavailable."));
     }
-    resultsCount.textContent = "Loading publicly approved water sources…";
-    return window.AquaVanguardSupabase.initialize().then(function () {
+    var request = window.AquaVanguardSupabase.initialize().then(function () {
       if (!window.AquaVanguardSupabase.isConfigured()) {
         throw new Error("Supabase is not configured. Set the project URL and publishable key.");
       }
       return window.AquaVanguardSharedStore.findSources({ limit: 500 });
-    }).then(function (rows) {
+    });
+    return withTimeout(
+      request,
+      12000,
+      "Water-source request timed out. Check your connection and Supabase configuration, then retry."
+    ).then(function (rows) {
       sources = rows.filter(function (source) {
         return source && !source.isDemonstration &&
           Number.isFinite(Number(source.lat)) && Number.isFinite(Number(source.lng));
@@ -379,10 +400,13 @@
           ". A map point is not an AquaVanguard water-source report.");
       });
       mapElement.setAttribute("aria-label", "Google map of publicly approved AquaVanguard water sources");
-      return loadSources();
+      return loadSources().catch(function (error) {
+        console.error("AquaVanguard water-source load failed:", error);
+      });
     }).catch(function (error) {
       showStatus(error.message || "Google Maps could not be initialized. Check configuration and retry.", true);
-      throw error;
+      if (!map) resultsCount.textContent = "Map could not be initialized; water sources were not loaded.";
+      console.error("AquaVanguard Google map initialization failed:", error);
     });
   }
 
@@ -438,7 +462,5 @@
 
   clearSelection();
   updateSourceList();
-  initializeMap().catch(function (error) {
-    console.error("AquaVanguard Google map initialization failed:", error);
-  });
+  initializeMap();
 })();

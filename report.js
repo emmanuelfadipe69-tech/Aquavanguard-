@@ -22,6 +22,21 @@
   var sourceSelect = document.getElementById("report-source-id");
   var sourceStatus = document.getElementById("report-source-status");
 
+  function withTimeout(promise, timeoutMs, message) {
+    return new Promise(function (resolve, reject) {
+      var timeout = window.setTimeout(function () {
+        reject(new Error(message));
+      }, timeoutMs);
+      Promise.resolve(promise).then(function (value) {
+        window.clearTimeout(timeout);
+        resolve(value);
+      }, function (error) {
+        window.clearTimeout(timeout);
+        reject(error);
+      });
+    });
+  }
+
   var stateViews = {
     lagos: { center: [6.5244, 3.3792], bounds: [[6.15, 2.65], [6.95, 4.45]] },
     ondo: { center: [7.2571, 5.2058], bounds: [[5.75, 4.25], [7.6, 6.1]] }
@@ -95,7 +110,11 @@
         window.AquaVanguardSharedStore) {
       reportCount.textContent = "Loading shared reports...";
       reportList.replaceChildren();
-      window.AquaVanguardSharedStore.listOwnReports().then(function (reports) {
+      withTimeout(
+        window.AquaVanguardSharedStore.listOwnReports(),
+        12000,
+        "Your reports request timed out. Check your connection and Supabase, then retry."
+      ).then(function (reports) {
         reportCount.textContent = reports.length + " report" + (reports.length === 1 ? "" : "s") + " submitted to the shared database.";
         reports.forEach(function (report) {
           var item = document.createElement("li");

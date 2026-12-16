@@ -1,6 +1,6 @@
 "use strict";
 
-var CACHE_NAME = "AquaVanguard-pwa-v14";
+var CACHE_NAME = "AquaVanguard-pwa-v17";
 var APP_SHELL = [
   "./",
   "./index.html",
@@ -63,6 +63,13 @@ function appShellIsCached(cache) {
   });
 }
 
+function cacheAppShell(cache) {
+  var requests = APP_SHELL.map(function (path) {
+    return new Request(new URL(path, self.registration.scope).href, { cache: "reload" });
+  });
+  return cache.addAll(requests);
+}
+
 function getOfflineResponse(request, cache) {
   return cache.match(request).then(function (exactResponse) {
     if (exactResponse) return exactResponse;
@@ -77,7 +84,7 @@ self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(function (cache) {
-        return cache.addAll(APP_SHELL);
+        return cacheAppShell(cache);
       })
       .then(function () {
         return self.skipWaiting();
@@ -93,7 +100,7 @@ self.addEventListener("message", function (event) {
       caches.open(CACHE_NAME)
         .then(function (cache) {
           return appShellIsCached(cache).then(function (isCached) {
-            return isCached ? true : cache.addAll(APP_SHELL);
+            return isCached ? true : cacheAppShell(cache);
           });
         })
         .then(function () {
