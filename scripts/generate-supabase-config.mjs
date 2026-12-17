@@ -29,6 +29,8 @@ const googleMapsApiKey =
   backendEnv.GOOGLE_MAPS_API_KEY ||
   "";
 
+  console.log("Google Maps key available:", Boolean(googleMapsApiKey));
+
 const supabaseConfig = {
   url,
   publishableKey
