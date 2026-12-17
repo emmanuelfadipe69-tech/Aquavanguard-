@@ -36,6 +36,11 @@ const supabaseConfig = {
   publishableKey
 };
 const googleMapsConfig = { apiKey: googleMapsApiKey };
+console.log("ENV CHECK:", {
+  supabaseUrl: Boolean(url),
+  supabaseKey: Boolean(publishableKey),
+  googleMapsKey: Boolean(googleMapsApiKey)
+});
 
 fs.writeFileSync(
   path.resolve("supabase-config.js"),
