@@ -35,6 +35,7 @@ const supabaseConfig = {
   url,
   publishableKey
 };
+
 const googleMapsConfig = { apiKey: googleMapsApiKey };
 console.log("ENV CHECK:", {
   supabaseUrl: Boolean(url),
